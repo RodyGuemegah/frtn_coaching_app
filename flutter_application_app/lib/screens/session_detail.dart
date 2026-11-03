@@ -7,6 +7,7 @@ import '../services/template_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../utils/errors.dart';
+import '../utils/session_stats.dart';
 import '../utils/format.dart';
 import '../widgets/cartes.dart';
 import '../widgets/current_user_scope.dart';
@@ -258,10 +259,14 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   List<Widget> _buildSession(BuildContext context, SessionModel s) {
     final coach = s.coachName?.trim().isNotEmpty == true ? s.coachName!.trim() : 'ton coach';
     final duration = s.durationMin != null ? ' · ~${s.durationMin} min' : '';
+    final missed = isMissed(s, DateTime.now());
     return [
       Align(
         alignment: Alignment.centerLeft,
-        child: TagChip(sessionDateTag(s.date), style: s.isDone ? TagStyle.neutral : TagStyle.today),
+        child: TagChip(
+          missed ? 'Manquée · ${formatDate(s.date)} · ${formatTime(s.date)}' : sessionDateTag(s.date),
+          style: s.isDone || missed ? TagStyle.neutral : TagStyle.today,
+        ),
       ),
       const SizedBox(height: 8),
       Text(AppText.upper(s.title), style: AppText.heroTitle.copyWith(fontSize: 26)),
@@ -295,8 +300,16 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           ExerciseRow(index: i + 1, name: s.exercises[i].name, detail: s.exercises[i].label),
       const SizedBox(height: 12),
       if (s.isDone) _DoneCard(session: s)
-      else if (!widget.readOnly)
+      else if (!widget.readOnly) ...[
+        if (missed) ...[
+          const NoticeCard(
+            'Cette séance était prévue un jour passé. Tu l\'as faite en décalé ? Tu peux encore la valider.',
+            icon: Icons.event_busy_outlined,
+          ),
+          const SizedBox(height: 10),
+        ],
         PrimaryButton(label: '✓ Marquer la séance comme faite', loading: _saving, onPressed: () => _markDone(s)),
+      ],
       if (!widget.readOnly && CurrentUserScope.of(context).coachId != null) ...[
         const SizedBox(height: 10),
         GhostButton(

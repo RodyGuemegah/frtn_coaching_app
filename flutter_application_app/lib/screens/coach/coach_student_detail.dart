@@ -10,6 +10,7 @@ import '../../theme/app_text.dart';
 import '../../utils/coach_stats.dart';
 import '../../utils/errors.dart';
 import '../../utils/format.dart';
+import '../../utils/session_stats.dart';
 import '../../utils/program_stats.dart';
 import '../../widgets/cartes.dart';
 import '../../widgets/current_user_scope.dart';
@@ -205,10 +206,7 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
           final sessions = snapshot.data ?? const <SessionModel>[];
           final stats = studentStats(sessions, DateTime.now());
           final last = stats.lastFeedbackSession;
-          final upcoming = sessions.where((s) => !s.isDone).toList()
-            ..sort((a, b) => a.date.compareTo(b.date));
-          final done = sessions.where((s) => s.isDone).toList()
-            ..sort((a, b) => b.date.compareTo(a.date));
+          final (:upcoming, :missed, :done) = splitSessions(sessions, DateTime.now());
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -347,6 +345,8 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
                 )
               else ...[
                 for (final s in upcoming)
+                  SessionRow(session: s, onTap: () => _open(s)),
+                for (final s in missed)
                   SessionRow(session: s, onTap: () => _open(s)),
                 for (final s in done)
                   SessionRow(session: s, onTap: () => _open(s)),

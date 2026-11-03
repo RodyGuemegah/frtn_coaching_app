@@ -5,6 +5,7 @@ import '../widgets/cartes.dart';
 import '../widgets/current_user_scope.dart';
 import 'chat_screen.dart';
 import 'measurements_screen.dart';
+import 'profile_edit.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -38,6 +39,19 @@ class ProfilScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(details.join(' · '), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                 ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => ProfileEditScreen(user: user)),
+                ),
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Modifier mon profil'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.accent,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: const StadiumBorder(),
+                ),
+              ),
             ],
           ),
         ),

@@ -72,19 +72,37 @@ class UserService {
     num? weightKg,
     String? goal,
   }) {
-    final first = firstName.trim();
-    final last = lastName.trim();
     final cleanGoal = goal?.trim();
     return _doc(uid).update({
+      ..._identityPatch(firstName, lastName, age, heightCm, weightKg),
+      'goal': (cleanGoal == null || cleanGoal.isEmpty) ? FieldValue.delete() : cleanGoal,
+    });
+  }
+
+  /// L'élève modifie son propre profil. L'objectif n'est pas touché :
+  /// c'est le coach qui le fixe.
+  Future<void> updateMyProfile(
+    String uid, {
+    required String firstName,
+    required String lastName,
+    int? age,
+    int? heightCm,
+    num? weightKg,
+  }) =>
+      _doc(uid).update(_identityPatch(firstName, lastName, age, heightCm, weightKg));
+
+  Map<String, dynamic> _identityPatch(String firstName, String lastName, int? age, int? heightCm, num? weightKg) {
+    final first = firstName.trim();
+    final last = lastName.trim();
+    return {
       'firstName': first,
       'lastName': last,
       'displayName': '$first $last'.trim(),
       'age': age ?? FieldValue.delete(),
       'heightCm': heightCm ?? FieldValue.delete(),
       'weightKg': weightKg ?? FieldValue.delete(),
-      'goal': (cleanGoal == null || cleanGoal.isEmpty) ? FieldValue.delete() : cleanGoal,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    };
   }
 
   /// Crée un compte élève SANS déconnecter le coach, grâce à une seconde

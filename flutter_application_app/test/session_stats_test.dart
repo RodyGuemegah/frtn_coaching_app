@@ -89,4 +89,29 @@ void main() {
       expect(weekCount(list, DateTime(2026, 10, 21)).total, 1);
     });
   });
+
+  group('séances manquées', () {
+    test("isMissed : passée et non faite ; une séance du jour n'est jamais manquée", () {
+      expect(isMissed(_s('hier', DateTime(2026, 9, 15, 18)), now), isTrue);
+      expect(isMissed(_s('ce-matin', DateTime(2026, 9, 16, 7)), now), isFalse);
+      expect(isMissed(_s('hier-faite', DateTime(2026, 9, 15, 18), done: true), now), isFalse);
+      expect(isMissed(_s('demain', DateTime(2026, 9, 17, 18)), now), isFalse);
+    });
+
+    test('splitSessions : 3 groupes triés', () {
+      final list = [
+        _s('lundi', DateTime(2026, 9, 14, 18)),
+        _s('mardi', DateTime(2026, 9, 15, 18)),
+        _s('ce-matin', DateTime(2026, 9, 16, 7)),
+        _s('vendredi', DateTime(2026, 9, 18, 18)),
+        _s('jeudi', DateTime(2026, 9, 17, 18)),
+        _s('faite-1', DateTime(2026, 9, 10), done: true),
+        _s('faite-2', DateTime(2026, 9, 12), done: true),
+      ];
+      final r = splitSessions(list, now);
+      expect(r.upcoming.map((s) => s.id), ['ce-matin', 'jeudi', 'vendredi']);
+      expect(r.missed.map((s) => s.id), ['mardi', 'lundi'], reason: 'la plus récente d\'abord');
+      expect(r.done.map((s) => s.id), ['faite-2', 'faite-1']);
+    });
+  });
 }

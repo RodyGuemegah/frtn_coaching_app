@@ -4,6 +4,7 @@ import '../services/session_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/errors.dart';
 import '../utils/format.dart';
+import '../utils/session_stats.dart';
 import '../widgets/cartes.dart';
 import '../widgets/tags.dart';
 import 'session_detail.dart';
@@ -27,8 +28,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
       stream: _stream,
       builder: (context, snapshot) {
         final sessions = snapshot.data ?? const <SessionModel>[];
-        final upcoming = sessions.where((s) => !s.isDone).toList()..sort((a, b) => a.date.compareTo(b.date));
-        final done = sessions.where((s) => s.isDone).toList()..sort((a, b) => b.date.compareTo(a.date));
+        final (:upcoming, :missed, :done) = splitSessions(sessions, DateTime.now());
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
@@ -37,7 +37,11 @@ class _SessionsScreenState extends State<SessionsScreen> {
               'Mes séances',
               subtitle: sessions.isEmpty
                   ? 'Ton programme apparaîtra ici'
-                  : '${upcoming.length} à venir · ${done.length} terminée${done.length > 1 ? 's' : ''}',
+                  : [
+                      '${upcoming.length} à venir',
+                      if (missed.isNotEmpty) '${missed.length} manquée${missed.length > 1 ? 's' : ''}',
+                      '${done.length} terminée${done.length > 1 ? 's' : ''}',
+                    ].join(' · '),
             ),
             const SizedBox(height: 8),
             if (snapshot.hasError)
@@ -50,6 +54,10 @@ class _SessionsScreenState extends State<SessionsScreen> {
               if (upcoming.isNotEmpty) ...[
                 const SectionLabel('À venir'),
                 for (final s in upcoming) SessionRow(session: s, onTap: () => _open(context, s)),
+              ],
+              if (missed.isNotEmpty) ...[
+                const SectionLabel('Manquées'),
+                for (final s in missed) SessionRow(session: s, onTap: () => _open(context, s)),
               ],
               if (done.isNotEmpty) ...[
                 const SectionLabel('Terminées'),
@@ -80,7 +88,8 @@ class SessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = session;
     final now = DateTime.now();
-    final TagStyle style = s.isDone
+    final missed = isMissed(s, now);
+    final TagStyle style = s.isDone || missed
         ? TagStyle.neutral
         : isSameDay(s.date, now)
             ? TagStyle.today
@@ -99,9 +108,10 @@ class SessionRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TagChip(sessionDateTag(s.date, now), style: style),
+                  TagChip(missed ? 'Manquée · ${formatDate(s.date)}' : sessionDateTag(s.date, now), style: style),
                   const SizedBox(height: 6),
-                  Text(s.title, style: const TextStyle(color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w700)),
+                  Text(s.title,
+                      style: TextStyle(color: missed ? AppColors.muted : AppColors.text, fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(details.join(' · '), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                 ],
@@ -118,6 +128,8 @@ class SessionRow extends StatelessWidget {
                   ],
                 ],
               )
+            else if (missed)
+              const Icon(Icons.event_busy_outlined, color: AppColors.muted)
             else
               const Icon(Icons.chevron_right, color: AppColors.muted),
           ],

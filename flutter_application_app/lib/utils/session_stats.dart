@@ -33,4 +33,21 @@ int? monthAttendancePct(List<SessionModel> sessions, DateTime now) {
   return (past.where((s) => s.isDone).length * 100 / past.length).round();
 }
 
+/// Séance manquée : non faite et prévue AVANT aujourd'hui. Une séance du jour
+/// dont l'heure est passée reste « à venir » : l'élève peut encore la faire.
+bool isMissed(SessionModel s, DateTime now) => !s.isDone && s.date.isBefore(startOfDay(now));
+
+/// Répartit les séances : à venir (plus proche d'abord), manquées et terminées
+/// (plus récentes d'abord).
+({List<SessionModel> upcoming, List<SessionModel> missed, List<SessionModel> done}) splitSessions(
+  List<SessionModel> sessions,
+  DateTime now,
+) {
+  final upcoming = sessions.where((s) => !s.isDone && !isMissed(s, now)).toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+  final missed = sessions.where((s) => isMissed(s, now)).toList()..sort((a, b) => b.date.compareTo(a.date));
+  final done = sessions.where((s) => s.isDone).toList()..sort((a, b) => b.date.compareTo(a.date));
+  return (upcoming: upcoming, missed: missed, done: done);
+}
+
 int totalDone(List<SessionModel> sessions) => sessions.where((s) => s.isDone).length;
