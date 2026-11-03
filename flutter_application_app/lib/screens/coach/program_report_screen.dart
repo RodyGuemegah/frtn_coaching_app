@@ -19,11 +19,13 @@ import '../../widgets/weight_chart.dart';
 import 'program_editor.dart';
 
 /// Bilan d'un programme (terminé ou en cours) : assiduité, semaines,
-/// ressentis, évolution physique, objectifs — et renouvellement.
+/// ressentis, évolution physique, objectifs — et renouvellement (coach).
+/// Même écran pour l'élève (`coachMode: false`), en lecture seule.
 class ProgramReportScreen extends StatefulWidget {
   final AppUser student;
   final Program program;
-  const ProgramReportScreen({super.key, required this.student, required this.program});
+  final bool coachMode;
+  const ProgramReportScreen({super.key, required this.student, required this.program, this.coachMode = true});
 
   @override
   State<ProgramReportScreen> createState() => _ProgramReportScreenState();
@@ -37,7 +39,7 @@ class _ProgramReportScreenState extends State<ProgramReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppText.upper('Bilan du programme'))),
+      appBar: AppBar(title: Text(AppText.upper(widget.coachMode ? 'Bilan du programme' : 'Mon bilan'))),
       body: SafeArea(
         child: StreamBuilder<List<SessionModel>>(
           stream: _sessions,
@@ -67,7 +69,8 @@ class _ProgramReportScreenState extends State<ProgramReportScreen> {
                 return ProgramReportView(
                   report: report,
                   student: widget.student,
-                  onRenew: renew && !widget.student.archived
+                  coachMode: widget.coachMode,
+                  onRenew: widget.coachMode && renew && !widget.student.archived
                       ? () => showProgramEditor(
                             context,
                             student: widget.student,
@@ -90,7 +93,10 @@ class ProgramReportView extends StatelessWidget {
   final ProgramReport report;
   final AppUser student;
   final VoidCallback? onRenew;
-  const ProgramReportView({super.key, required this.report, required this.student, this.onRenew});
+
+  /// `false` : bilan consulté par l'élève lui-même (textes à la 2e personne).
+  final bool coachMode;
+  const ProgramReportView({super.key, required this.report, required this.student, this.onRenew, this.coachMode = true});
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +124,7 @@ class ProgramReportView extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${student.nameOrEmail} · ${formatDate(p.startDate)} → ${formatDate(p.lastDay)} · ${p.weeks} semaines',
+          '${coachMode ? '${student.nameOrEmail} · ' : ''}${formatDate(p.startDate)} → ${formatDate(p.lastDay)} · ${p.weeks} semaines',
           style: AppText.caption,
         ),
         if (r.status == ProgramStatus.active) ...[
@@ -177,7 +183,12 @@ class ProgramReportView extends StatelessWidget {
         const SectionLabel('Ressentis'),
         AppCard(
           child: r.feelingsCount == 0
-              ? const Text('Aucun ressenti laissé par l\'élève sur cette période.', style: AppText.caption)
+              ? Text(
+                  coachMode
+                      ? 'Aucun ressenti laissé par l\'élève sur cette période.'
+                      : 'Tu n\'as laissé aucun ressenti sur cette période. Pense à le faire après chaque séance !',
+                  style: AppText.caption,
+                )
               : _FeelingsBar(feelings: r.feelings, total: r.feelingsCount),
         ),
 

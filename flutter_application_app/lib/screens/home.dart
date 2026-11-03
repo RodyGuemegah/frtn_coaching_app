@@ -22,6 +22,7 @@ import 'planning.dart';
 import 'profil.dart';
 import 'session_detail.dart';
 import 'chat_screen.dart';
+import 'coach/program_report_screen.dart';
 import 'sessions_screen.dart';
 import '../theme/app_text.dart';
 
@@ -147,7 +148,16 @@ class _HomeTabState extends State<_HomeTab> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SectionLabel('Objectif du programme'),
-                    ProgramCard(program: program),
+                    ProgramCard(
+                      program: program,
+                      // Pas de bilan pour un programme qui n'a pas encore commencé.
+                      onTap: programStatus(program, DateTime.now()) == ProgramStatus.upcoming
+                          ? null
+                          : () => Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) => ProgramReportScreen(student: user, program: program, coachMode: false),
+                              )),
+                      tapHint: 'Voir mon bilan →',
+                    ),
                   ],
                 );
               },

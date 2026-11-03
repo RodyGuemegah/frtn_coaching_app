@@ -17,10 +17,14 @@ class ProgramCard extends StatelessWidget {
   final bool showRenewal;
   final bool needsRenewalFlag;
 
+  /// Petit lien affiché en bas à droite quand la carte est cliquable (ex : « Voir mon bilan → »).
+  final String? tapHint;
+
   const ProgramCard({
     super.key,
     required this.program,
     this.onTap,
+    this.tapHint,
     this.showRenewal = false,
     this.needsRenewalFlag = false,
   });
@@ -76,7 +80,16 @@ class ProgramCard extends StatelessWidget {
           const SizedBox(height: 10),
           _ProgressBar(value: programProgress(p, now)),
           const SizedBox(height: 6),
-          Text('${formatDate(p.startDate)} → ${formatDate(p.lastDay)}', style: AppText.caption.copyWith(fontSize: 11)),
+          Row(
+            children: [
+              Expanded(
+                child: Text('${formatDate(p.startDate)} → ${formatDate(p.lastDay)}',
+                    style: AppText.caption.copyWith(fontSize: 11)),
+              ),
+              if (onTap != null && tapHint != null)
+                Text(tapHint!, style: AppText.caption.copyWith(color: AppColors.accent2, fontWeight: FontWeight.w600)),
+            ],
+          ),
           if (p.notes != null) ...[
             const SizedBox(height: 6),
             Text(p.notes!, style: AppText.caption.copyWith(color: AppColors.text)),

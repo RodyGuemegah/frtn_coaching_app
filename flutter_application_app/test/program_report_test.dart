@@ -1,6 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_application_app/models/app_user.dart';
 import 'package:flutter_application_app/models/measurement.dart';
 import 'package:flutter_application_app/models/program.dart';
 import 'package:flutter_application_app/models/session_model.dart';
+import 'package:flutter_application_app/screens/coach/program_report_screen.dart';
 import 'package:flutter_application_app/utils/program_report.dart';
 import 'package:flutter_application_app/utils/program_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,5 +98,30 @@ void main() {
       now: DateTime(2026, 10, 14),
     );
     expect(r.weight, isNull);
+  });
+
+  testWidgets('vue élève : pas de nom ni de renouvellement, texte à la 2e personne', (tester) async {
+    const lucas = AppUser(uid: 'lucas', email: 'l@t.fr', displayName: 'Lucas Martin');
+    final report = programReport(
+      program: _program,
+      sessions: [_s('s1', DateTime(2026, 9, 8, 18), done: true)], // aucun ressenti
+      measurements: const [],
+      now: DateTime(2026, 10, 20),
+    );
+    tester.view.physicalSize = const Size(1000, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ProgramReportView(report: report, student: lucas, coachMode: false)),
+    ));
+    expect(find.textContaining('Lucas Martin'), findsNothing);
+    expect(find.textContaining("Tu n'as laissé aucun ressenti"), findsOneWidget);
+    expect(find.textContaining('Renouveler'), findsNothing);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ProgramReportView(report: report, student: lucas)),
+    ));
+    expect(find.textContaining('Lucas Martin'), findsOneWidget, reason: 'vue coach inchangée');
   });
 }
