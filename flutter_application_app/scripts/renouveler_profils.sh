@@ -38,6 +38,15 @@ retirer_profils() {
   done
 }
 
+# Un `flutter run` ou Xcode ouvert sur le projet modifie les mêmes fichiers
+# (Package.swift généré) pendant la compilation → échec « modified during the build ».
+if pgrep -f "flutter_tools.snapshot run" >/dev/null || pgrep -x Xcode >/dev/null; then
+  echo "⚠️  Un « flutter run » et/ou Xcode est ouvert : arrête-le (q dans le terminal, ⌘Q pour Xcode)"
+  echo "   avant de lancer ce script, sinon la compilation iPhone peut échouer."
+  read -r -p "   Continuer quand même ? [o/N] " rep
+  [[ "$rep" =~ ^[oOyY]$ ]] || exit 1
+fi
+
 echo "Profils actuels :"; afficher_profils
 
 if [[ "$cible" == "tout" || "$cible" == "mac" ]]; then

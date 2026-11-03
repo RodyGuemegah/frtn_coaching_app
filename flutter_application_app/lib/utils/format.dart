@@ -33,6 +33,15 @@ DateTime addDays(DateTime d, int days) =>
 int daysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
+/// « Aujourd'hui », « Demain », « Hier » ou le jour en toutes lettres.
+String relativeDayLabel(DateTime d, [DateTime? now]) {
+  final n = now ?? DateTime.now();
+  if (isSameDay(d, n)) return "Aujourd'hui";
+  if (isSameDay(d, addDays(n, 1))) return 'Demain';
+  if (isSameDay(d, addDays(n, -1))) return 'Hier';
+  return formatDayLong(d);
+}
+
 bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// "Aujourd'hui · 18h00", "Demain · 18h00" ou "16/07 · 18h00"

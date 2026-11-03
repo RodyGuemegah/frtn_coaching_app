@@ -114,4 +114,13 @@ void main() {
       expect(r.done.map((s) => s.id), ['faite-2', 'faite-1']);
     });
   });
+
+  test('relativeDayLabel : aujourd\'hui / demain / hier / jour en toutes lettres', () {
+    expect(relativeDayLabel(DateTime(2026, 9, 16, 22), now), "Aujourd'hui");
+    expect(relativeDayLabel(DateTime(2026, 9, 17), now), 'Demain');
+    expect(relativeDayLabel(DateTime(2026, 9, 15), now), 'Hier');
+    expect(relativeDayLabel(DateTime(2026, 9, 18), now), formatDayLong(DateTime(2026, 9, 18)));
+    // Passage à l'heure d'hiver (nuit du 24 au 25 octobre 2026).
+    expect(relativeDayLabel(DateTime(2026, 10, 26), DateTime(2026, 10, 25, 12)), 'Demain');
+  });
 }
