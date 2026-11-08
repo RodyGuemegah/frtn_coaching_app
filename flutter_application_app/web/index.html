@@ -88,6 +88,28 @@
       bottom: 0;
       right: 0;
     }
+    .loader {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 72px;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      color: #8E8E96;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      margin: 0 auto 12px;
+      border: 2.2px solid rgba(232, 25, 44, 0.25);
+      border-top-color: #E8192C;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
@@ -99,11 +121,21 @@
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  <img id="splash" class="center" aria-hidden="true" alt=""
+       src="splash/img/splash-1x.jpg"
+       srcset="splash/img/splash-1x.jpg 1x, splash/img/splash-2x.jpg 2x, splash/img/splash-3x.jpg 3x, splash/img/splash-4x.jpg 4x">
+  <!-- Indicateur de chargement (retiré avec le logo par removeSplashFromWeb). -->
+  <div id="splash-branding" class="loader">
+    <div class="spinner"></div>
+    <p id="loader-text">Chargement…</p>
+  </div>
+  <script>
+    // Premier lancement sur réseau mobile : on rassure l'utilisateur.
+    setTimeout(function () {
+      var t = document.getElementById("loader-text");
+      if (t) t.textContent = "Premier lancement : quelques secondes de plus…";
+    }, 6000);
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

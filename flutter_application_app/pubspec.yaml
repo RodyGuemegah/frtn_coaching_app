@@ -161,5 +161,6 @@ flutter_native_splash:
     icon_background_color: "#0A0A0C"
   ios: true
   android: true
-  web: true
+  # web: false — le splash web est maintenu à la main dans web/index.html (JPEG légers + indicateur de chargement).
+  web: false
   fullscreen: false
