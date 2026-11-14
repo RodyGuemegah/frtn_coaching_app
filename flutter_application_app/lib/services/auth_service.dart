@@ -44,6 +44,21 @@ class AuthService {
 
   Future<void> signOut() => _auth.signOut();
 
+  /// Motif d'une déconnexion forcée, affiché une fois sur l'écran de connexion.
+  static String? _signOutReason;
+
+  Future<void> signOutWithReason(String reason) {
+    _signOutReason = reason;
+    return _auth.signOut();
+  }
+
+  /// Lit (et efface) le motif de la dernière déconnexion forcée.
+  static String? takeSignOutReason() {
+    final r = _signOutReason;
+    _signOutReason = null;
+    return r;
+  }
+
   static String _signInMessage(String code) => switch (code) {
     'user-not-found' || 'wrong-password' || 'invalid-credential' || 'invalid-email' =>
       'Email ou mot de passe incorrect',

@@ -19,6 +19,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   bool _obscure = true;
 
+  /// Motif d'une déconnexion forcée (ex : compte ouvert sur un autre appareil).
+  final String? _notice = AuthService.takeSignOutReason();
+
   @override
   void dispose() {
     _email.dispose();
@@ -92,6 +95,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 14),
                       ),
                       const SizedBox(height: 36),
+                      if (_notice != null) ...[
+                        NoticeCard(_notice, icon: Icons.devices_other_rounded),
+                        const SizedBox(height: 14),
+                      ],
                       _buildForm(),
                       const SizedBox(height: 16),
                       TextButton(
@@ -125,16 +132,16 @@ class _LoginScreenState extends State<LoginScreen> {
     ),
   );
 
-  /// Logo officiel FRTN Coaching (bouclier, monogramme « FR », éclair).
-  /// Le fondu vers le fond de l'écran (#0A0A0C) est intégré à l'image.
+  /// Logo officiel FRTN Coaching (monogramme « FR », « FRTN », « COACHING »).
+  /// Ses bords se fondent dans la transparence (WebP), donc dans la lueur du fond.
   Widget _buildLogo() {
     return Center(
       child: Semantics(
         label: 'FRTN Coaching',
         image: true,
         child: Image.asset(
-          'assets/images/logo_frtn.jpg',
-          height: 290,
+          'assets/images/logo_frtn.webp',
+          height: 250,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.medium,
         ),

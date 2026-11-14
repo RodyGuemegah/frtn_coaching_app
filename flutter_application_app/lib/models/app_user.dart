@@ -31,6 +31,9 @@ class AppUser {
   final bool archived;
   final DateTime? archivedAt;
 
+  /// Session de l'appareil élève actuellement connecté (un seul à la fois).
+  final String? activeSessionId;
+
   const AppUser({
     required this.uid,
     required this.email,
@@ -47,6 +50,7 @@ class AppUser {
     this.goal,
     this.archived = false,
     this.archivedAt,
+    this.activeSessionId,
   });
 
   bool get isCoach => role == UserRole.coach;
@@ -87,6 +91,7 @@ class AppUser {
       goal: parseStringOrNull(data['goal']),
       archived: data['archived'] == true,
       archivedAt: parseDate(data['archivedAt']),
+      activeSessionId: parseStringOrNull(data['activeSessionId']),
     );
   }
 

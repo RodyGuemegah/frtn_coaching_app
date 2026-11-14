@@ -54,6 +54,13 @@ class UserService {
 
   Future<void> updateProfile(String uid, Map<String, dynamic> patch) => _doc(uid).update(patch);
 
+  /// Déclare cet appareil comme la session active de l'élève : les autres
+  /// appareils connectés au même compte le voient et se déconnectent.
+  Future<void> claimSession(String uid, String sessionId) => _doc(uid).update({
+        'activeSessionId': sessionId,
+        'activeSessionAt': FieldValue.serverTimestamp(),
+      });
+
   /// Retire (archive) ou réactive un élève. Rien n'est supprimé :
   /// séances, retours et repas restent consultables par le coach.
   Future<void> setArchived(String uid, bool archived) => _doc(uid).update({

@@ -66,7 +66,7 @@ flutter:
 
   # Logo officiel FRTN (écran de connexion). La source haute définition est dans assets/images/logo_frtn_source.jpg.
   assets:
-    - assets/images/logo_frtn.jpg
+    - assets/images/logo_frtn.webp
 
   # Charte typographique FRTN (licences OFL dans assets/fonts/).
   # - Barlow Condensed : titres, boutons, chiffres (italique extra-gras, façon maquette)

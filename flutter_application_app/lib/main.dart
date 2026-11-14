@@ -14,6 +14,7 @@ import 'theme/app_colors.dart';
 import 'theme/app_text.dart';
 import 'theme/app_theme.dart';
 import 'utils/errors.dart';
+import 'utils/session_lock.dart';
 import 'widgets/cartes.dart';
 import 'widgets/current_user_scope.dart';
 
@@ -110,6 +111,30 @@ class RoleGate extends StatefulWidget {
 class _RoleGateState extends State<RoleGate> {
   late final Stream<AppUser?> _profile = UserService().watchUser(widget.user.uid);
 
+  /// Session de CET appareil (élève), connue une fois enregistrée dans Firestore.
+  String? _sessionId;
+  bool _claiming = false;
+  bool _signingOut = false;
+
+  /// Un seul appareil à la fois : on déclare cet appareil comme session active,
+  /// puis on se déconnecte si un autre appareil prend la main.
+  void _enforceSingleDevice(AppUser profile) {
+    if (profile.isCoach || profile.archived || _signingOut) return;
+    if (_sessionId == null && !_claiming) {
+      _claiming = true;
+      final id = newSessionId();
+      UserService().claimSession(profile.uid, id).then((_) {
+        if (mounted) setState(() => _sessionId = id);
+      }, onError: (Object _) {
+        // Hors ligne / refusé : pas de verrou plutôt que de bloquer l'élève.
+        _claiming = false;
+      });
+    } else if (isSessionTakenOver(profile, _sessionId)) {
+      _signingOut = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => AuthService().signOutWithReason(otherDeviceMessage));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<AppUser?>(
@@ -127,6 +152,8 @@ class _RoleGateState extends State<RoleGate> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const _App(key: ValueKey('splash'), home: _Splash());
         }
+        // Sans document (compte historique), rien à verrouiller.
+        if (snapshot.data != null) _enforceSingleDevice(snapshot.data!);
         final profile = snapshot.data ??
             AppUser.fallback(
               uid: widget.user.uid,
@@ -172,7 +199,7 @@ class _Splash extends StatelessWidget {
         children: [
           Center(
             child: Image.asset(
-              'assets/images/logo_frtn.jpg',
+              'assets/images/logo_frtn.webp',
               width: _logoWidth,
               filterQuality: FilterQuality.medium,
               semanticLabel: 'FRTN Coaching',
