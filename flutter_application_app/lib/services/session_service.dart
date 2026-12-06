@@ -52,6 +52,18 @@ class SessionService {
     'validatedAt': FieldValue.serverTimestamp(),
   });
 
+  /// Le coach valide plusieurs retours d'un coup (écriture atomique).
+  Future<void> validateFeedbacks(String studentUid, Iterable<String> ids) {
+    final batch = _db.batch();
+    for (final id in ids) {
+      batch.update(_col(studentUid).doc(id), {
+        'feedbackValidated': true,
+        'validatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return batch.commit();
+  }
+
   /// Le coach modifie le CONTENU d'une séance (titre, date, durée, consigne, exercices).
   /// Le statut, le ressenti de l'élève et la validation ne sont jamais touchés.
   Future<void> updateSession(String studentUid, SessionModel session) {

@@ -24,6 +24,20 @@ void main() {
   final now = DateTime(2026, 9, 16, 10);
   final fb = SessionFeedback(ressenti: Ressenti.difficile, comment: 'Dur', createdAt: DateTime(2026, 9, 15, 19));
 
+  test('tous les retours en attente sont listés, du plus récent au plus ancien', () {
+    SessionFeedback at(int day) => SessionFeedback(ressenti: Ressenti.correct, createdAt: DateTime(2026, 9, day, 19));
+    final sessions = [
+      _s('lucas', DateTime(2026, 9, 10, 18), done: true, feedback: at(10)),
+      _s('lucas', DateTime(2026, 9, 12, 18), done: true, feedback: at(12), validated: true),
+      _s('lucas', DateTime(2026, 9, 14, 18), done: true, feedback: at(14)),
+      _s('lucas', DateTime(2026, 9, 15, 18)),
+    ];
+    final pending = pendingFeedbackSessions(sessions);
+    expect(pending.map((s) => s.feedback!.createdAt.day), [14, 10],
+        reason: 'le retour du 10 ne doit pas être masqué par celui du 14');
+    expect(studentStats(sessions, now).pendingFeedback, pending.length);
+  });
+
   test('retours à valider et alerte pendingFeedback', () {
     final sessions = [
       _s('lucas', DateTime(2026, 9, 15, 18), done: true, feedback: fb),

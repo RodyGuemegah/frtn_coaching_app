@@ -57,6 +57,11 @@ class StudentStats {
   );
 }
 
+/// Retours de l'élève en attente de validation, du plus récent au plus ancien.
+List<SessionModel> pendingFeedbackSessions(List<SessionModel> sessions) =>
+    sessions.where((s) => s.hasPendingFeedback).toList()
+      ..sort((a, b) => b.feedback!.createdAt.compareTo(a.feedback!.createdAt));
+
 StudentStats studentStats(List<SessionModel> sessions, DateTime now, {List<Program> programs = const []}) {
   final past = sessions.where((s) => s.date.isBefore(now)).toList();
   final donePast = past.where((s) => s.isDone).length;

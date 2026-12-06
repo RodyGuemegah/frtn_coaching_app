@@ -49,7 +49,8 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
 
   /// Dernière version connue de l'élève (celle reçue de la liste au départ).
   late AppUser _student = widget.student;
-  bool _validating = false;
+  /// Retours en cours de validation (ids de séance) ; « Tout valider » les met tous.
+  final Set<String> _validating = {};
 
   void _editProfile() {
     Navigator.of(context).push(
@@ -104,24 +105,32 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
     }
   }
 
-  Future<void> _validate(SessionModel session) async {
-    if (_validating) return;
-    setState(() => _validating = true);
+  /// Valide un ou plusieurs retours de l'élève.
+  Future<void> _validate(List<SessionModel> sessions) async {
+    final ids = sessions.map((s) => s.id).where((id) => !_validating.contains(id)).toList();
+    if (ids.isEmpty) return;
+    setState(() => _validating.addAll(ids));
     try {
-      await SessionService().validateFeedback(widget.student.uid, session.id);
+      final service = SessionService();
+      if (ids.length == 1) {
+        await service.validateFeedback(widget.student.uid, ids.first);
+      } else {
+        await service.validateFeedbacks(widget.student.uid, ids);
+      }
       if (!mounted) return;
       showToast(
         context,
-        'Retour validé — ${_student.shortName} le verra dans son historique',
+        ids.length == 1
+            ? 'Retour validé — ${_student.shortName} le verra dans son historique'
+            : '${ids.length} retours validés',
       );
     } catch (e) {
       if (!mounted) return;
       showToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
-      if (mounted) setState(() => _validating = false);
+      if (mounted) setState(() => _validating.removeAll(ids));
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +215,7 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
           final sessions = snapshot.data ?? const <SessionModel>[];
           final stats = studentStats(sessions, DateTime.now());
           final last = stats.lastFeedbackSession;
+          final pending = pendingFeedbackSessions(sessions);
           final (:upcoming, :missed, :done) = splitSessions(sessions, DateTime.now());
 
           return ListView(
@@ -312,23 +322,43 @@ class _CoachStudentDetailScreenState extends State<CoachStudentDetailScreen> {
               _ProgramSection(student: student),
               const SectionLabel('Suivi du poids'),
               WeightSummaryCard(student: student, coachMode: true),
-              const SectionLabel("Dernier retour de l'élève"),
-              if (last == null)
-                const AppCard(
-                  child: Text(
-                    'Aucun retour pour le moment.',
-                    style: TextStyle(color: AppColors.muted),
-                  ),
-                )
-              else
-                _FeedbackCard(
-                  session: last,
-                  validating: _validating,
-                  onValidate: last.feedbackValidated
-                      ? null
-                      : () => _validate(last),
-                  onReply: () => _openChat(session: last),
+              if (pending.isNotEmpty) ...[
+                SectionLabel(
+                  pending.length == 1 ? 'Retour à valider' : 'Retours à valider (${pending.length})',
                 ),
+                if (pending.length > 1) ...[
+                  GhostButton(
+                    label: '✓ Tout valider (${pending.length})',
+                    onPressed: _validating.isNotEmpty ? null : () => _validate(pending),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                for (final s in pending) ...[
+                  _FeedbackCard(
+                    session: s,
+                    validating: _validating.contains(s.id),
+                    onValidate: () => _validate([s]),
+                    onReply: () => _openChat(session: s),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ] else ...[
+                const SectionLabel("Dernier retour de l'élève"),
+                if (last == null)
+                  const AppCard(
+                    child: Text(
+                      'Aucun retour pour le moment.',
+                      style: TextStyle(color: AppColors.muted),
+                    ),
+                  )
+                else
+                  _FeedbackCard(
+                    session: last,
+                    validating: false,
+                    onValidate: null,
+                    onReply: () => _openChat(session: last),
+                  ),
+              ],
               const SectionLabel('Séances'),
               if (snapshot.connectionState == ConnectionState.waiting &&
                   !snapshot.hasData)
@@ -530,14 +560,17 @@ class _FeedbackCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: PrimaryButton(
-                  label: '✓ Valider',
-                  loading: validating,
-                  onPressed: onValidate,
+              // Retour déjà validé : seule la réponse reste utile.
+              if (!session.feedbackValidated) ...[
+                Expanded(
+                  child: PrimaryButton(
+                    label: '✓ Valider',
+                    loading: validating,
+                    onPressed: onValidate,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: GhostButton(label: '💬 Répondre', onPressed: onReply),
               ),
