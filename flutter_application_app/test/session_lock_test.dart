@@ -3,36 +3,33 @@ import 'package:flutter_application_app/utils/session_lock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  AppUser eleve({String? session}) => AppUser.fromDoc('lucas', {
+  AppUser eleve({int? active}) => AppUser.fromDoc('lucas', {
         'email': 'l@t.fr',
         'displayName': 'Lucas Martin',
         'role': 'eleve',
-        'activeSessionId': ?session,
+        'sessionAuthTime': ?active,
       });
 
   test('lit la session active du profil', () {
-    expect(eleve(session: 'abc').activeSessionId, 'abc');
-    expect(eleve().activeSessionId, isNull);
+    expect(eleve(active: 1000).sessionAuthTime, 1000);
+    expect(eleve().sessionAuthTime, isNull);
   });
 
-  test('un autre appareil a pris la main → déconnexion', () {
-    expect(isSessionTakenOver(eleve(session: 'autre'), 'moi'), isTrue);
+  test('aucune session ou session plus ancienne → cet appareil s\'inscrit', () {
+    expect(checkSession(eleve(), 1000), SessionCheck.claim);
+    expect(checkSession(eleve(active: 900), 1000), SessionCheck.claim);
   });
 
-  test('ma propre session, ou la mienne pas encore enregistrée → on reste connecté', () {
-    expect(isSessionTakenOver(eleve(session: 'moi'), 'moi'), isFalse);
-    expect(isSessionTakenOver(eleve(session: 'autre'), null), isFalse, reason: 'session en cours d\'enregistrement');
-    expect(isSessionTakenOver(eleve(), 'moi'), isFalse, reason: 'aucune session déclarée');
+  test('ma propre session → on reste connecté', () {
+    expect(checkSession(eleve(active: 1000), 1000), SessionCheck.ok);
+  });
+
+  test('un appareil connecté plus tard a pris la main → déconnexion', () {
+    expect(checkSession(eleve(active: 1200), 1000), SessionCheck.takenOver);
   });
 
   test('le coach peut être connecté sur plusieurs appareils', () {
-    final coach = AppUser.fromDoc('coach', {'email': 'c@t.fr', 'displayName': 'Rodney', 'role': 'coach', 'activeSessionId': 'autre'});
-    expect(isSessionTakenOver(coach, 'moi'), isFalse);
-  });
-
-  test('identifiants de session aléatoires de 32 caractères hexadécimaux', () {
-    final a = newSessionId(), b = newSessionId();
-    expect(a, matches(RegExp(r'^[0-9a-f]{32}$')));
-    expect(a, isNot(b));
+    final coach = AppUser.fromDoc('coach', {'email': 'c@t.fr', 'displayName': 'Rodney', 'role': 'coach', 'sessionAuthTime': 1200});
+    expect(checkSession(coach, 1000), SessionCheck.ok);
   });
 }

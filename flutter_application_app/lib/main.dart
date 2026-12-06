@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -8,12 +9,15 @@ import 'models/app_user.dart';
 import 'screens/coach/coach_home.dart';
 import 'screens/home.dart';
 import 'screens/login.dart';
+import 'screens/reset_password.dart';
 import 'services/auth_service.dart';
 import 'services/user_service.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_text.dart';
 import 'theme/app_theme.dart';
 import 'utils/errors.dart';
+import 'utils/password_rules.dart';
+import 'utils/platform/url_cleanup.dart';
 import 'utils/session_lock.dart';
 import 'widgets/cartes.dart';
 import 'widgets/current_user_scope.dart';
@@ -26,11 +30,32 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const AuthGate();
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  /// Web : lien « Choisir mon mot de passe » reçu par email (`?mode=resetPassword&oobCode=…`).
+  PasswordResetLink? _resetLink = kIsWeb ? PasswordResetLink.fromUri(Uri.base) : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = _resetLink;
+    if (link == null) return const AuthGate();
+    return _App(
+      key: const ValueKey('reset-password'),
+      home: ResetPasswordScreen(
+        code: link.code,
+        onDone: () {
+          clearUrlQuery();
+          setState(() => _resetLink = null);
+        },
+      ),
+    );
+  }
 }
 
 /// MaterialApp de l'application. Il est construit SOUS le profil connecté
@@ -111,27 +136,37 @@ class RoleGate extends StatefulWidget {
 class _RoleGateState extends State<RoleGate> {
   late final Stream<AppUser?> _profile = UserService().watchUser(widget.user.uid);
 
-  /// Session de CET appareil (élève), connue une fois enregistrée dans Firestore.
-  String? _sessionId;
+  /// Heure de connexion de CET appareil (`auth_time` du jeton, en secondes).
+  int? _authTime;
   bool _claiming = false;
   bool _signingOut = false;
 
-  /// Un seul appareil à la fois : on déclare cet appareil comme session active,
-  /// puis on se déconnecte si un autre appareil prend la main.
+  @override
+  void initState() {
+    super.initState();
+    widget.user.getIdTokenResult().then((t) {
+      final at = t.authTime;
+      if (at != null && mounted) setState(() => _authTime = at.millisecondsSinceEpoch ~/ 1000);
+    }, onError: (Object _) {});
+  }
+
+  /// Un seul appareil à la fois : l'appareil connecté le plus récemment
+  /// s'inscrit comme session active ; les autres se déconnectent (et les règles
+  /// Firestore leur refusent déjà les données).
   void _enforceSingleDevice(AppUser profile) {
-    if (profile.isCoach || profile.archived || _signingOut) return;
-    if (_sessionId == null && !_claiming) {
-      _claiming = true;
-      final id = newSessionId();
-      UserService().claimSession(profile.uid, id).then((_) {
-        if (mounted) setState(() => _sessionId = id);
-      }, onError: (Object _) {
-        // Hors ligne / refusé : pas de verrou plutôt que de bloquer l'élève.
-        _claiming = false;
-      });
-    } else if (isSessionTakenOver(profile, _sessionId)) {
-      _signingOut = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) => AuthService().signOutWithReason(otherDeviceMessage));
+    final authTime = _authTime;
+    if (authTime == null || profile.archived || _signingOut) return;
+    switch (checkSession(profile, authTime)) {
+      case SessionCheck.ok:
+        break;
+      case SessionCheck.claim:
+        if (_claiming) return;
+        _claiming = true;
+        // Hors ligne / refusé : on réessaiera au prochain changement du profil.
+        UserService().claimSession(profile.uid, authTime).whenComplete(() => _claiming = false).ignore();
+      case SessionCheck.takenOver:
+        _signingOut = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => AuthService().signOutWithReason(otherDeviceMessage));
     }
   }
 

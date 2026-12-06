@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/brand_background.dart';
 import '../widgets/cartes.dart';
 import '../widgets/feedback.dart';
 
@@ -63,20 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Halos décoratifs en fond
-          Positioned(
-            top: -80,
-            right: -60,
-            child: _glow(AppColors.accent.withValues(alpha: 0.35), 220),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -80,
-            child: _glow(AppColors.accentDark.withValues(alpha: 0.25), 260),
-          ),
-          SafeArea(
+      body: BrandBackground(
+        child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -118,19 +107,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-        ],
       ),
     );
   }
-
-  Widget _glow(Color color, double size) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-    ),
-  );
 
   /// Logo officiel FRTN Coaching (monogramme « FR », « FRTN », « COACHING »).
   /// Ses bords se fondent dans la transparence (WebP), donc dans la lueur du fond.

@@ -54,10 +54,11 @@ class UserService {
 
   Future<void> updateProfile(String uid, Map<String, dynamic> patch) => _doc(uid).update(patch);
 
-  /// Déclare cet appareil comme la session active de l'élève : les autres
-  /// appareils connectés au même compte le voient et se déconnectent.
-  Future<void> claimSession(String uid, String sessionId) => _doc(uid).update({
-        'activeSessionId': sessionId,
+  /// Déclare cet appareil comme la session active de l'élève. [authTime] doit
+  /// être le `auth_time` du jeton de connexion : les règles le vérifient, puis
+  /// refusent l'accès aux données à tout appareil connecté plus tôt.
+  Future<void> claimSession(String uid, int authTime) => _doc(uid).update({
+        'sessionAuthTime': authTime,
         'activeSessionAt': FieldValue.serverTimestamp(),
       });
 

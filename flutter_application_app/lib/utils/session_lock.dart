@@ -1,24 +1,32 @@
-import 'dart:math';
-
 import '../models/app_user.dart';
 
-/// Un seul appareil connecté à la fois par compte élève : chaque appareil
-/// déclare un identifiant de session dans `users/{uid}.activeSessionId` ;
-/// le dernier connecté gagne, les autres se déconnectent. Le coach n'est
-/// pas concerné (il peut utiliser son Mac et son téléphone en même temps).
+/// Un seul appareil connecté à la fois par compte élève.
+///
+/// Chaque connexion Firebase a une heure (`auth_time` du jeton, en secondes),
+/// impossible à falsifier. L'appareil le plus récemment connecté l'inscrit dans
+/// `users/{uid}.sessionAuthTime` ; les règles Firestore refusent ensuite les
+/// données à tout jeton plus ancien, et l'app déconnecte l'appareil évincé.
+/// Le dernier à SE CONNECTER gagne (rouvrir l'app ne suffit pas). Le coach
+/// n'est pas concerné.
 
 const otherDeviceMessage = 'Tu as été déconnecté car ton compte a été ouvert sur un autre appareil.';
 
-/// Cet appareil doit-il se déconnecter ? [mySessionId] est `null` tant que
-/// l'appareil n'a pas encore enregistré sa propre session.
-bool isSessionTakenOver(AppUser profile, String? mySessionId) =>
-    !profile.isCoach &&
-    mySessionId != null &&
-    profile.activeSessionId != null &&
-    profile.activeSessionId != mySessionId;
+enum SessionCheck {
+  /// Cet appareil est le plus récent : il doit s'inscrire comme session active.
+  claim,
 
-/// Identifiant aléatoire (128 bits) d'une session d'appareil.
-String newSessionId() {
-  final r = Random.secure();
-  return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  /// Cet appareil est la session active (ou le compte n'est pas concerné).
+  ok,
+
+  /// Un appareil connecté plus tard a pris la main : se déconnecter.
+  takenOver,
+}
+
+/// [myAuthTime] : `auth_time` (secondes) du jeton de cet appareil.
+SessionCheck checkSession(AppUser profile, int myAuthTime) {
+  if (profile.isCoach) return SessionCheck.ok;
+  final active = profile.sessionAuthTime;
+  if (active == null || active < myAuthTime) return SessionCheck.claim;
+  if (active > myAuthTime) return SessionCheck.takenOver;
+  return SessionCheck.ok;
 }

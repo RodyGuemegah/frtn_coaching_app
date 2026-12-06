@@ -31,8 +31,9 @@ class AppUser {
   final bool archived;
   final DateTime? archivedAt;
 
-  /// Session de l'appareil élève actuellement connecté (un seul à la fois).
-  final String? activeSessionId;
+  /// Heure de connexion (secondes, `auth_time` du jeton Firebase) de l'appareil
+  /// élève actif. Les règles Firestore refusent tout autre appareil.
+  final int? sessionAuthTime;
 
   const AppUser({
     required this.uid,
@@ -50,7 +51,7 @@ class AppUser {
     this.goal,
     this.archived = false,
     this.archivedAt,
-    this.activeSessionId,
+    this.sessionAuthTime,
   });
 
   bool get isCoach => role == UserRole.coach;
@@ -91,7 +92,7 @@ class AppUser {
       goal: parseStringOrNull(data['goal']),
       archived: data['archived'] == true,
       archivedAt: parseDate(data['archivedAt']),
-      activeSessionId: parseStringOrNull(data['activeSessionId']),
+      sessionAuthTime: parseIntOrNull(data['sessionAuthTime']),
     );
   }
 

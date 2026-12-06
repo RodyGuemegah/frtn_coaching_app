@@ -1,8 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+class PasswordLinkException implements Exception {
+  final String message;
+  const PasswordLinkException(this.message);
+  @override
+  String toString() => message;
+}
+
 class AuthService {
-  final _auth = FirebaseAuth.instance;
+  late final _auth = FirebaseAuth.instance;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
@@ -41,6 +48,40 @@ class AuthService {
       return 'Envoi impossible, réessaie';
     }
   }
+
+  /// Vérifie le code d'un lien « Choisir mon mot de passe » et renvoie l'email du compte.
+  /// Lève [PasswordLinkException] avec un message affichable.
+  Future<String> verifyResetCode(String code) async {
+    try {
+      return await _auth.verifyPasswordResetCode(code);
+    } on FirebaseAuthException catch (e) {
+      throw PasswordLinkException(_linkMessage(e.code));
+    } catch (_) {
+      throw const PasswordLinkException('Impossible de vérifier le lien, réessaie.');
+    }
+  }
+
+  /// Enregistre le nouveau mot de passe ; retourne `null` en cas de succès.
+  Future<String?> confirmReset(String code, String newPassword) async {
+    try {
+      await _auth.confirmPasswordReset(code: code, newPassword: newPassword);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.code == 'weak-password' ? 'Mot de passe trop faible' : _linkMessage(e.code);
+    } catch (_) {
+      return 'Enregistrement impossible, réessaie';
+    }
+  }
+
+  static String _linkMessage(String code) => switch (code) {
+    'expired-action-code' => 'Ce lien a expiré. Demande-en un nouveau depuis l\'écran de connexion.',
+    'invalid-action-code' => 'Ce lien a déjà été utilisé ou n\'est plus valide. Demande-en un nouveau.',
+    'user-disabled' => 'Ce compte a été désactivé.',
+    'user-not-found' => 'Ce compte n\'existe plus.',
+    'network-request-failed' => 'Pas de connexion réseau.',
+    'too-many-requests' => 'Trop de tentatives, réessaie plus tard.',
+    _ => 'Lien invalide ($code).',
+  };
 
   Future<void> signOut() => _auth.signOut();
 

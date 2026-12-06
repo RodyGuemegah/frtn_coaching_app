@@ -9,6 +9,20 @@ service cloud.firestore {
     function isCoachOf(uid) { return signedIn() && profileOf(uid).coachId == me(); }
     function changedKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
+    // Un seul appareil par élève : `sessionAuthTime` = heure de connexion (auth_time
+    // du jeton, infalsifiable) de l'appareil connecté le plus récemment. Un jeton plus
+    // ancien (autre appareil) n'a plus accès aux données. Le coach n'en a jamais.
+    function activeDevice(profile) {
+      return !('sessionAuthTime' in profile) || profile.sessionAuthTime == request.auth.token.auth_time;
+    }
+    // L'élève lui-même, depuis son appareil actif.
+    function self(uid) { return signedIn() && me() == uid && activeDevice(profileOf(uid)); }
+    // Inscription de l'appareil : uniquement sa propre heure de connexion, jamais plus ancienne.
+    function validClaim() {
+      return request.resource.data.sessionAuthTime == request.auth.token.auth_time
+        && request.resource.data.sessionAuthTime >= resource.data.get('sessionAuthTime', 0);
+    }
+
     match /users/{uid} {
       // Soi-même, ou le coach de cet élève (permet aussi la requête where('coachId' == moi)).
       allow read: if signedIn() && (me() == uid || resource.data.coachId == me());
@@ -25,13 +39,16 @@ service cloud.firestore {
       // le coach modifie ses élèves (jamais role / coachId).
       // - email : adresse de connexion, jamais modifiée via le profil (ni par l'élève, ni par le coach).
       // - archived : seul le coach peut retirer / réactiver un élève.
-      allow update: if (me() == uid && !changedKeys().hasAny(['role', 'coachId', 'email', 'archived', 'archivedAt']))
+      // - sessionAuthTime : seulement via une inscription d'appareil valide ;
+      //   un appareil évincé ne peut plus rien modifier.
+      allow update: if (me() == uid && !changedKeys().hasAny(['role', 'coachId', 'email', 'archived', 'archivedAt'])
+            && (changedKeys().hasAny(['sessionAuthTime']) ? validClaim() : activeDevice(resource.data)))
         || (isCoach() && resource.data.coachId == me() && !changedKeys().hasAny(['role', 'coachId', 'email']));
 
       allow delete: if false;
 
       match /sessions/{sid} {
-        allow read: if signedIn() && (me() == uid || isCoachOf(uid));
+        allow read: if self(uid) || isCoachOf(uid);
 
         allow create: if isCoachOf(uid)
           && request.resource.data.studentId == uid
@@ -40,7 +57,7 @@ service cloud.firestore {
 
         // Coach : tout ; élève : uniquement status / feedback / doneAt.
         allow update: if isCoachOf(uid)
-          || (me() == uid
+          || (self(uid)
               && changedKeys().hasOnly(['status', 'feedback', 'doneAt'])
               && request.resource.data.status in ['todo', 'done']);
 
@@ -49,7 +66,7 @@ service cloud.firestore {
 
       // Messagerie : une conversation par élève, partagée avec SON coach uniquement.
       match /threads/{tid} {
-        function participant() { return signedIn() && (me() == uid || isCoachOf(uid)); }
+        function participant() { return self(uid) || isCoachOf(uid); }
 
         allow read: if participant();
         // Le résumé doit toujours pointer vers cet élève et son vrai coach.
@@ -73,7 +90,7 @@ service cloud.firestore {
 
       // Programmes : créés et gérés par le coach de l'élève ; l'élève peut les consulter.
       match /programs/{pid} {
-        allow read: if signedIn() && (me() == uid || isCoachOf(uid));
+        allow read: if self(uid) || isCoachOf(uid);
         allow delete: if isCoachOf(uid);
         allow create, update: if isCoachOf(uid)
           && request.resource.data.studentId == uid
@@ -89,8 +106,8 @@ service cloud.firestore {
 
       // Mesures & progrès : pesées saisies par l'élève ou son coach, valeurs réalistes.
       match /measurements/{mid} {
-        allow read, delete: if signedIn() && (me() == uid || isCoachOf(uid));
-        allow create, update: if signedIn() && (me() == uid || isCoachOf(uid))
+        allow read, delete: if self(uid) || isCoachOf(uid);
+        allow create, update: if self(uid) || isCoachOf(uid)
           && request.resource.data.date is timestamp
           // Marge d'1 jour : tolère une horloge de téléphone en avance, bloque les vraies dates futures.
           && request.resource.data.date <= request.time + duration.value(1, 'd')
@@ -107,8 +124,8 @@ service cloud.firestore {
 
       // Emploi du temps : créneaux récurrents, gérés par l'élève ET son coach.
       match /schedule/{sid} {
-        allow read, delete: if signedIn() && (me() == uid || isCoachOf(uid));
-        allow create, update: if signedIn() && (me() == uid || isCoachOf(uid))
+        allow read, delete: if self(uid) || isCoachOf(uid);
+        allow create, update: if self(uid) || isCoachOf(uid)
           && request.resource.data.title is string
           && request.resource.data.title.size() <= 80
           && request.resource.data.weekdays is list
@@ -125,10 +142,10 @@ service cloud.firestore {
       }
 
       match /meals/{mid} {
-        allow read: if signedIn() && (me() == uid || isCoachOf(uid));
+        allow read: if self(uid) || isCoachOf(uid);
         allow create, delete: if isCoachOf(uid);
         allow update: if isCoachOf(uid)
-          || (me() == uid && changedKeys().hasOnly(['eaten']));
+          || (self(uid) && changedKeys().hasOnly(['eaten']));
       }
     }
 
