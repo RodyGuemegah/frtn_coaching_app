@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/models/chat_models.dart';
-import 'package:flutter_application_app/screens/chat_screen.dart';
+import 'package:frtn_coaching/models/chat_models.dart';
+import 'package:frtn_coaching/screens/chat_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

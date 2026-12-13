@@ -1,5 +1,5 @@
-import 'package:flutter_application_app/models/app_user.dart';
-import 'package:flutter_application_app/utils/session_lock.dart';
+import 'package:frtn_coaching/models/app_user.dart';
+import 'package:frtn_coaching/utils/session_lock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

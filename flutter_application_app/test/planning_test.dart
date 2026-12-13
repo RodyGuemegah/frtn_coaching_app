@@ -1,7 +1,7 @@
-import 'package:flutter_application_app/models/meal_model.dart';
-import 'package:flutter_application_app/models/schedule_slot.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/utils/planning.dart';
+import 'package:frtn_coaching/models/meal_model.dart';
+import 'package:frtn_coaching/models/schedule_slot.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/utils/planning.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Mardi 14 octobre 2026.

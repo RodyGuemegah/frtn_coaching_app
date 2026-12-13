@@ -1,4 +1,4 @@
-import 'package:flutter_application_app/models/meal_model.dart';
+import 'package:frtn_coaching/models/meal_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MealModel _m(int kcal, int p, int c, int f, {DateTime? date, bool eaten = false}) => MealModel(

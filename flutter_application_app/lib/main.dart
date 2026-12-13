@@ -189,7 +189,10 @@ class _RoleGateState extends State<RoleGate> {
         }
         // Sans document (compte historique), rien à verrouiller.
         if (snapshot.data != null) _enforceSingleDevice(snapshot.data!);
-        final profile = snapshot.data ??
+        final profile = snapshot.data?.withAuthFallback(
+              email: widget.user.email,
+              displayName: widget.user.displayName,
+            ) ??
             AppUser.fallback(
               uid: widget.user.uid,
               email: widget.user.email,

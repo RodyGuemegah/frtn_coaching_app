@@ -26,8 +26,6 @@ class DefaultFirebaseOptions {
         return ios;
       case TargetPlatform.macOS:
         return macos;
-      case TargetPlatform.windows:
-        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -74,15 +72,5 @@ class DefaultFirebaseOptions {
     projectId: 'frtn-coaching-app',
     storageBucket: 'frtn-coaching-app.firebasestorage.app',
     iosBundleId: 'com.rody.frtncoachingapp',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBCqfWQEnkDnlF9cTBfyd-1bhbh7egy88k',
-    appId: '1:860489775317:web:f28543aaba4eb081918a5c',
-    messagingSenderId: '860489775317',
-    projectId: 'frtn-coaching-app',
-    authDomain: 'frtn-coaching-app.firebaseapp.com',
-    storageBucket: 'frtn-coaching-app.firebasestorage.app',
-    measurementId: 'G-T876JQGTNT',
   );
 }

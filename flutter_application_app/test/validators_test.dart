@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_application_app/utils/validators.dart';
+import 'package:frtn_coaching/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _format(List<TextInputFormatter> formatters, String typed) {

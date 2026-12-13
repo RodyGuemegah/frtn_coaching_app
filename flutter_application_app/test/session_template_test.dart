@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/models/session_template.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/models/session_template.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Deux exercices réutilisés dans plusieurs tests.

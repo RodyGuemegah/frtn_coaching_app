@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/models/app_user.dart';
-import 'package:flutter_application_app/screens/profile_edit.dart';
+import 'package:frtn_coaching/models/app_user.dart';
+import 'package:frtn_coaching/screens/profile_edit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/models/app_user.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/screens/coach/coach_create_session.dart';
+import 'package:frtn_coaching/models/app_user.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/screens/coach/coach_create_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

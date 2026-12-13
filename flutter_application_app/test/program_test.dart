@@ -1,5 +1,5 @@
-import 'package:flutter_application_app/models/program.dart';
-import 'package:flutter_application_app/utils/program_stats.dart';
+import 'package:frtn_coaching/models/program.dart';
+import 'package:frtn_coaching/utils/program_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Program _p(String id, DateTime start, int weeks, {String title = 'Prise de masse'}) =>

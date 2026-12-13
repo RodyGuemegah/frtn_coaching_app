@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_application_app/models/measurement.dart';
-import 'package:flutter_application_app/utils/progress_stats.dart';
+import 'package:frtn_coaching/models/measurement.dart';
+import 'package:frtn_coaching/utils/progress_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Measurement _m(String id, DateTime d, num kg) => Measurement(id: id, date: d, weightKg: kg);

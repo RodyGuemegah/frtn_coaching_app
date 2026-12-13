@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/widgets/cartes.dart';
-import 'package:flutter_application_app/widgets/tags.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/widgets/cartes.dart';
+import 'package:frtn_coaching/widgets/tags.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));

@@ -56,6 +56,32 @@ class AppUser {
 
   bool get isCoach => role == UserRole.coach;
 
+  /// Complète un profil incomplet (ex. compte coach créé à la main dans la
+  /// console sans email ni nom) avec les infos du compte de connexion.
+  AppUser withAuthFallback({String? email, String? displayName}) {
+    final missingEmail = this.email.trim().isEmpty && (email?.trim().isNotEmpty ?? false);
+    final missingName = this.displayName.trim().isEmpty && (displayName?.trim().isNotEmpty ?? false);
+    if (!missingEmail && !missingName) return this;
+    return AppUser(
+      uid: uid,
+      email: missingEmail ? email!.trim() : this.email,
+      displayName: missingName ? displayName!.trim() : this.displayName,
+      firstName: firstName,
+      lastName: lastName,
+      role: role,
+      coachId: coachId,
+      coachName: coachName,
+      createdAt: createdAt,
+      age: age,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      goal: goal,
+      archived: archived,
+      archivedAt: archivedAt,
+      sessionAuthTime: sessionAuthTime,
+    );
+  }
+
   /// "LM" pour Lucas Martin ; sinon première lettre du nom affiché ou de l'email.
   String get initials {
     final f = firstName.trim();

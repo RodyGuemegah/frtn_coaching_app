@@ -1,7 +1,7 @@
-import 'package:flutter_application_app/models/app_user.dart';
-import 'package:flutter_application_app/models/program.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/utils/coach_stats.dart';
+import 'package:frtn_coaching/models/app_user.dart';
+import 'package:frtn_coaching/models/program.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/utils/coach_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _lucas = AppUser(uid: 'lucas', email: 'lucas@test.fr', displayName: 'Lucas Martin', firstName: 'Lucas', lastName: 'Martin');

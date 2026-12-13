@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/screens/reset_password.dart';
-import 'package:flutter_application_app/services/auth_service.dart';
-import 'package:flutter_application_app/utils/password_rules.dart';
+import 'package:frtn_coaching/screens/reset_password.dart';
+import 'package:frtn_coaching/services/auth_service.dart';
+import 'package:frtn_coaching/utils/password_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeAuth extends AuthService {

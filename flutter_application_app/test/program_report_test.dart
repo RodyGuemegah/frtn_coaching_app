@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_app/models/app_user.dart';
-import 'package:flutter_application_app/models/measurement.dart';
-import 'package:flutter_application_app/models/program.dart';
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/screens/coach/program_report_screen.dart';
-import 'package:flutter_application_app/utils/program_report.dart';
-import 'package:flutter_application_app/utils/program_stats.dart';
+import 'package:frtn_coaching/models/app_user.dart';
+import 'package:frtn_coaching/models/measurement.dart';
+import 'package:frtn_coaching/models/program.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/screens/coach/program_report_screen.dart';
+import 'package:frtn_coaching/utils/program_report.dart';
+import 'package:frtn_coaching/utils/program_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Programme de 4 semaines : du lundi 7/09 au dimanche 4/10 2026 (fin exclusive le 5/10).

@@ -1,6 +1,6 @@
-import 'package:flutter_application_app/models/session_model.dart';
-import 'package:flutter_application_app/utils/format.dart';
-import 'package:flutter_application_app/utils/session_stats.dart';
+import 'package:frtn_coaching/models/session_model.dart';
+import 'package:frtn_coaching/utils/format.dart';
+import 'package:frtn_coaching/utils/session_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 SessionModel _s(String id, DateTime date, {bool done = false}) => SessionModel(
